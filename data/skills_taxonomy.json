@@ -1,0 +1,11 @@
+{
+  "languages": ["Python", "Java", "Kotlin", "JavaScript", "TypeScript", "SQL", "Bash"],
+  "frameworks": ["FastAPI", "Flask", "Django", "Spring", "React"],
+  "data": ["Pandas", "NumPy", "Spark", "Airflow"],
+  "cloud": ["AWS", "GCP", "Azure", "Lambda", "EC2", "S3", "ECS", "Kubernetes"],
+  "databases": ["PostgreSQL", "MySQL", "SQLite", "Redis", "MongoDB"],
+  "devops": ["Docker", "Terraform", "GitHub Actions", "CI/CD"],
+  "tools": ["Git", "Linux", "REST", "GraphQL", "OpenAPI"],
+  "concepts": ["Microservices", "Distributed Systems", "OOP", "Testing", "Observability"]
+}
+

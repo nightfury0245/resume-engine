@@ -1,0 +1,11 @@
+--- (none)
++++ example_generated_resume.md
+@@
++Your Name
++you@example.com | +1-555-555-5555 | City, Country
++linkedin.com/in/yourhandle | github.com/yourhandle
++
++SUMMARY
++Software engineer with experience building reliable systems and shipping production features.
++Focus: Python, Java, REST, PostgreSQL, AWS, Docker, Testing, CI/CD
+
