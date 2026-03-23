@@ -8,6 +8,9 @@ from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
+from app.domain import TailoringJobRequest
+from app.services import ResumeAppService
+from app.workspace import WorkspacePaths
 from engine.config import Config
 from engine.ats import estimate_ats_score
 from engine.diff_generator import generate_unified_diff
@@ -45,6 +48,7 @@ def _find_previous_version(out_dir: Path, company: str, role: str) -> Path | Non
 def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Resume Customization Engine")
     p.add_argument("--config", default="config.yaml", help="Path to config file")
+    p.add_argument("--workspace", default=None, help="Use a desktop-app workspace with confirmed canonical JSON files")
     p.add_argument("--jd", required=True, help="Path to raw job description text file")
     p.add_argument("--company", required=True, help="Company name")
     p.add_argument("--role", required=True, help="Role/title")
@@ -59,6 +63,24 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_arg_parser().parse_args()
+
+    if args.workspace:
+        service = ResumeAppService(workspace=WorkspacePaths.from_root(Path(args.workspace)))
+        result = service.run_tailoring(
+            TailoringJobRequest(
+                jd_path=args.jd,
+                company=args.company,
+                role=args.role,
+                run_date=args.date,
+            )
+        )
+        print(f"Markdown: {result.markdown_path}")
+        print(f"Diff: {result.diff_path}")
+        print(f"Analysis: {result.analysis_path}")
+        print(f"ATS: {result.ats_path}")
+        if result.pdf_path:
+            print(f"PDF: {result.pdf_path}")
+        return 0
 
     cfg = Config.load(Path(args.config))
     setup_logging(Path(cfg.paths.output_dir), level="INFO")

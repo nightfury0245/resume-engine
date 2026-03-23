@@ -116,7 +116,11 @@ def _split_sections(text: str) -> dict[str, str]:
 def _load_taxonomy(path: Path) -> dict[str, list[str]]:
     data = json.loads(path.read_text(encoding="utf-8"))
     # Expected: {"category": ["Python", "AWS", ...], ...}
-    return {str(k): [str(x) for x in v] for k, v in data.items()}
+    return {
+        str(k): [str(x) for x in v]
+        for k, v in data.items()
+        if isinstance(v, list)
+    }
 
 
 def _extract_terms(text: str, taxonomy: dict[str, list[str]]) -> tuple[list[str], list[str]]:

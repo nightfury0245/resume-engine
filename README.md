@@ -1,102 +1,283 @@
-# Resume Customization Engine
+# Resume Engine
 
-Local, production-minded "Resume Customization Engine" that tailors a structured master resume to a specific job description, produces ATS-friendly Markdown (optionally PDF), and writes a diff report per job.
+Resume Engine is an open source, Windows-first desktop application for tailoring resumes to job descriptions with a local-first workflow. It combines document ingestion, canonical resume generation, job-description matching, ATS analysis, and artifact review in a single PySide6 GUI, while retaining a scriptable CLI for automation.
 
-## Architecture
+The app is designed for users who want a reviewable, deterministic workflow:
+- Upload multiple `DOCX` or text-based `PDF` source documents on first run.
+- Generate draft `master_resume.json` and `skills_taxonomy.json` files automatically.
+- Review and confirm those drafts before they become canonical.
+- Paste a job description directly into the app.
+- Generate tailored resume artifacts and inspect them in the GUI.
 
-- Master resume storage
-  - `data/master_resume.json` is the single source of truth for your experience.
-  - Entries are structured (role/company/technologies/bullets/metrics/tags) to enable deterministic reordering and filtering without inventing content.
-- Job description analysis
-  - `engine/jd_parser.py` extracts required skills, preferred skills, tools, repeated keywords, and action verbs.
-  - Uses a configurable vocabulary in `data/skills_taxonomy.json` and lightweight heuristics. spaCy can be enabled later.
-- Matching + scoring
-  - `engine/scorer.py` scores overlap between JD terms and each experience/bullet.
-  - `engine/matcher.py` ranks experiences and bullets; suggests missing JD keywords not present anywhere in the resume database.
-- Resume generation
-  - `engine/resume_builder.py` renders an ATS-friendly Markdown resume using `templates/resume_template.md` (Jinja2).
-  - No fabrication: only content from `master_resume.json` is used; the engine mostly reorders and selects.
-- Versioning + diffs
-  - Tailored resumes are written under `output/tailored_resumes/` with a stable stem: `{company}_{role}_{YYYYMMDD}[_vN].md`.
-  - A unified diff is written to `output/diffs/{same_stem}_diff.txt`.
-  - Optional git integration can `add` and `commit` generated artifacts.
-- Metrics enhancement helper
-  - `engine/metrics_helper.py` flags bullets that look weak or unquantified and suggests where to add measurable impact (without inventing numbers).
+## Features
 
-## Directory Structure
+- Windows desktop GUI built with `PySide6`
+- Local-first workspace under `%LOCALAPPDATA%`
+- Multi-document first-run ingestion
+- Draft review and confirmation workflow
+- Resume tailoring with JD analysis, ATS scoring, and unified diff generation
+- Expand/collapse output viewer for generated artifacts
+- Optional PDF export through `pandoc`
+- Retained CLI for scripted runs
+
+## Why This Project Exists
+
+Most resume-tailoring tools either hide too much logic or rely too heavily on opaque rewriting. Resume Engine takes the opposite direction:
+- keep core matching deterministic
+- avoid fabricating experience
+- preserve review checkpoints before canonical data is changed
+- let users keep data local by default
+
+## Tech Stack
+
+- Python
+- PySide6
+- Jinja2
+- PyYAML
+- `python-docx`
+- `pypdf`
+- SQLite
+
+## Project Layout
 
 ```text
 resume-engine/
-|-- data/
-|   |-- master_resume.json
-|   |-- skills_taxonomy.json
-|   `-- job_descriptions/
-|       `-- sample_jd.txt
-|-- engine/
-|   |-- __init__.py
-|   |-- ats.py
-|   |-- config.py
-|   |-- diff_generator.py
-|   |-- jd_parser.py
-|   |-- llm.py
-|   |-- logging_config.py
-|   |-- matcher.py
-|   |-- metrics_helper.py
-|   |-- models.py
-|   |-- pdf.py
-|   |-- scorer.py
-|   |-- storage.py
-|   `-- vcs.py
-|-- templates/
-|   `-- resume_template.md
-|-- output/
-|   |-- tailored_resumes/
-|   `-- diffs/
-|-- Job_Tailored/
-|   `-- diffs/
-|-- examples/
-|   |-- example_generated_resume.md
-|   `-- example_diff.txt
-|-- config.yaml
-|-- main.py
+|-- app/                    # Desktop app models, services, repository, ingestion, GUI
+|-- data/                   # Starter taxonomy, sample inputs, legacy seed data
+|-- docs/                   # Supporting project documentation
+|-- engine/                 # Core scoring, parsing, rendering, ATS, diff logic
+|-- packaging/              # PyInstaller spec and Inno Setup installer config
+|-- scripts/                # Local build helpers
+|-- templates/              # Resume rendering templates
+|-- tests/                  # Non-GUI tests
+|-- desktop_app.py          # Desktop GUI entrypoint
+|-- main.py                 # CLI entrypoint
 |-- requirements.txt
 `-- README.md
 ```
 
-## Setup
+## Installation
+
+### Prerequisites
+
+- Windows 10 or Windows 11
+- Python 3.9+
+- `pip`
+- Optional: `pandoc` for PDF export
+
+### Local Setup
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Edit `data/master_resume.json` to reflect your real experience, then run:
+### Launch the Desktop App
+
+```powershell
+python desktop_app.py
+```
+
+### Run the CLI
+
+Legacy CLI mode using repo data:
 
 ```powershell
 python main.py --jd data/job_descriptions/sample_jd.txt --company Amazon --role SDE2
 ```
 
-Outputs:
-- Tailored resume Markdown: `output/tailored_resumes/`
-- Diffs: `output/diffs/`
-- Parsed JD analysis JSON: `output/*_jd_analysis.json`
-- ATS estimate JSON: `output/*_ats.json`
+Workspace-backed CLI mode using canonical files confirmed through the desktop app:
 
-Compatibility output (per prompt requirement):
-- The CLI also writes copies to `Job_Tailored/` and `Job_Tailored/diffs/` so you can use `{company}_{role}_{YYYYMMDD}[_vN]` artifacts from a single folder.
+```powershell
+python main.py --workspace "$env:LOCALAPPDATA\ResumeEngine" --jd data/job_descriptions/sample_jd.txt --company Amazon --role SDE2
+```
 
-PDF output (optional):
-1. Install `pandoc`.
-2. Set `features.enable_pdf: true` in `config.yaml`.
+## Desktop Workflow
 
-## Extending
+1. Launch the app.
+2. Upload one or more `DOCX` or text-based `PDF` resume/source documents.
+3. Review side-by-side source excerpts and generated draft JSON.
+4. Confirm the generated `master_resume.json` and `skills_taxonomy.json`.
+5. Paste a full job description into the Tailor Resume tab.
+6. Generate outputs.
+7. Review the tailored resume, diff, JD analysis, and ATS analysis in the Output tab.
 
-- Add skills/tools vocabulary: edit `data/skills_taxonomy.json`.
-- Tune scoring: adjust normalization/weights in `engine/scorer.py` and `engine/matcher.py`.
-- Change formatting: edit `templates/resume_template.md`.
-- Add LLM features: keep them behind config flags (see `config.yaml`) and never fabricate experience.
+## Workspace and Data Storage
 
-## Notes
+By default the app writes to:
 
-- The included `data/master_resume.json` is placeholder content. Replace it with your actual resume before generating real application documents.
+- `%LOCALAPPDATA%\ResumeEngine\source_documents`
+- `%LOCALAPPDATA%\ResumeEngine\drafts`
+- `%LOCALAPPDATA%\ResumeEngine\canonical`
+- `%LOCALAPPDATA%\ResumeEngine\outputs`
+- `%LOCALAPPDATA%\ResumeEngine\backups`
+- `%LOCALAPPDATA%\ResumeEngine\app.db`
+
+What gets stored there:
+
+- uploaded source files
+- generated draft JSON files
+- confirmed canonical JSON files
+- generated resume artifacts
+- run history metadata
+- backups before canonical data is replaced
+
+## Generated Outputs
+
+The app can generate:
+
+- Tailored resume Markdown
+- Unified diff against the previous version
+- JD analysis JSON
+- ATS analysis JSON
+- Optional PDF export
+
+## Troubleshooting
+
+### `PySide6 is not installed`
+
+Install dependencies again:
+
+```powershell
+pip install -r requirements.txt
+```
+
+### `python-docx is not installed` or `pypdf is not installed`
+
+These packages are required for first-run document import:
+
+```powershell
+pip install -r requirements.txt
+```
+
+### PDF import fails
+
+Only text-based PDFs are supported in v1. Scanned or image-only PDFs are rejected. Convert the PDF to a text-based PDF or use a `DOCX` version instead.
+
+### PDF export does not generate a file
+
+Install `pandoc` and ensure it is available on your `PATH`.
+
+Quick check:
+
+```powershell
+pandoc --version
+```
+
+### The app launches but tailoring is disabled
+
+You must confirm the generated `master_resume.json` and `skills_taxonomy.json` first. Drafts do not become active automatically.
+
+### The imported draft looks incomplete
+
+The ingestion pipeline is heuristic. Review the source documents, replace low-quality inputs, and regenerate the draft. Clear section headings such as `SUMMARY`, `SKILLS`, `EXPERIENCE`, and `PROJECTS` improve extraction quality.
+
+### Outputs are missing
+
+Check:
+
+- that canonical files were confirmed
+- that the pasted job description is not empty
+- that the workspace under `%LOCALAPPDATA%\ResumeEngine` is writable
+- that logs under `%LOCALAPPDATA%\ResumeEngine\logs` do not show an import or render error
+
+## Development
+
+Install dependencies, then run tests:
+
+```powershell
+python -m pytest -q tests
+```
+
+Compile-check the project:
+
+```powershell
+@'
+import compileall
+print(compileall.compile_dir('.', quiet=1))
+'@ | python -
+```
+
+## Extending the Project
+
+- Improve import heuristics in `app/ingestion.py`
+- Extend the GUI in `app/gui.py`
+- Adjust scoring in `engine/scorer.py` and `engine/matcher.py`
+- Update taxonomy defaults in `data/skills_taxonomy.json`
+- Customize rendering in `templates/resume_template.md`
+- Add optional provider-backed features behind explicit config flags
+
+## Open Source Project Checklist
+
+Before publishing this publicly on GitHub, make sure the repository also includes:
+
+- a `LICENSE` file
+- a `.gitignore`
+- screenshots or a short demo GIF
+- example inputs that are safe to publish
+- a short release note template
+- clear contribution guidelines if you want outside PRs
+
+## GitHub Release Steps
+
+### 1. Prepare the release
+
+- Update the README and documentation.
+- Verify `requirements.txt`, packaging files, and workflow files are current.
+- Run:
+
+```powershell
+python -m pytest -q tests
+```
+
+### 2. Build the desktop executable
+
+```powershell
+.\scripts\build_windows.ps1
+```
+
+This uses the PyInstaller spec in `packaging/resume_engine.spec`.
+
+### 3. Package an installer
+
+Use Inno Setup with `packaging/resume_engine.iss` to create a Windows installer from the built executable.
+
+### 4. Commit and tag
+
+```powershell
+git add .
+git commit -m "Release v0.1.0"
+git tag v0.1.0
+git push origin main
+git push origin v0.1.0
+```
+
+### 5. Create the GitHub release
+
+In GitHub:
+
+1. Open the repository.
+2. Go to **Releases**.
+3. Click **Draft a new release**.
+4. Select the tag you pushed, for example `v0.1.0`.
+5. Set the release title, for example `Resume Engine v0.1.0`.
+6. Add release notes:
+   - what was added
+   - what changed
+   - known limitations
+   - upgrade notes
+7. Upload the generated `.exe` or installer artifact.
+8. Publish the release.
+
+### 6. Optional CI path
+
+This repo already includes a Windows GitHub Actions workflow at `.github/workflows/windows-desktop.yml`. You can use Actions artifacts as part of your release process, or extend that workflow later to publish GitHub Releases automatically when a version tag is pushed.
+
+## Current Limitations
+
+- PDF import supports text-based PDFs only
+- Core workflow is local-only and offline-first
+- Ingestion is heuristic and intentionally requires user confirmation
+- GUI packaging and installer publishing still require a release workflow step
