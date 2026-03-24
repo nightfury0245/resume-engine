@@ -9,6 +9,18 @@ The app is designed for users who want a reviewable, deterministic workflow:
 - Paste a job description directly into the app.
 - Generate tailored resume artifacts and inspect them in the GUI.
 
+## Recommended Usage
+
+Use the desktop GUI as the primary way to run Resume Engine.
+
+The GUI is the intended user experience for this project because it supports:
+- first-run document upload
+- draft review and confirmation
+- pasted job descriptions
+- in-app artifact inspection through the Output tab
+
+The command-line interface is still available, but it is best treated as an optional advanced workflow for automation, debugging, or scripted runs.
+
 ## Features
 
 - Windows desktop GUI built with `PySide6`
@@ -78,20 +90,6 @@ pip install -r requirements.txt
 
 ```powershell
 python desktop_app.py
-```
-
-### Run the CLI
-
-Legacy CLI mode using repo data:
-
-```powershell
-python main.py --jd data/job_descriptions/sample_jd.txt --company Amazon --role SDE2
-```
-
-Workspace-backed CLI mode using canonical files confirmed through the desktop app:
-
-```powershell
-python main.py --workspace "$env:LOCALAPPDATA\ResumeEngine" --jd data/job_descriptions/sample_jd.txt --company Amazon --role SDE2
 ```
 
 ## Desktop Workflow
@@ -208,6 +206,24 @@ print(compileall.compile_dir('.', quiet=1))
 - Update taxonomy defaults in `data/skills_taxonomy.json`
 - Customize rendering in `templates/resume_template.md`
 - Add optional provider-backed features behind explicit config flags
+
+## Optional: Command Prompt Usage
+
+Resume Engine also works through Command Prompt or PowerShell if you want a non-GUI workflow.
+
+Legacy CLI mode using repo data:
+
+```powershell
+python main.py --jd data/job_descriptions/sample_jd.txt --company Amazon --role SDE2
+```
+
+Workspace-backed CLI mode using canonical files confirmed through the desktop app:
+
+```powershell
+python main.py --workspace "$env:LOCALAPPDATA\ResumeEngine" --jd data/job_descriptions/sample_jd.txt --company Amazon --role SDE2
+```
+
+Use the CLI only if you specifically want scripted execution. For normal day-to-day usage, prefer the desktop GUI.
 
 ## Open Source Project Checklist
 
