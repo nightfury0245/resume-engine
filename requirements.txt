@@ -1,0 +1,15 @@
+PyYAML>=6.0
+Jinja2>=3.1
+PySide6>=6.6
+python-docx>=1.1
+pypdf>=4.0
+
+# Optional (set `features.use_spacy: true` in config.yaml and install a spaCy model)
+# spacy>=3.7
+
+# Optional (set `openai.enabled: true` in config.yaml)
+# openai>=1.0
+
+# Dev / UI testing
+# pytest>=8.0
+# pytest-qt>=4.4

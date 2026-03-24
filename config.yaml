@@ -1,0 +1,29 @@
+paths:
+  master_resume: data/master_resume.json
+  skills_taxonomy: data/skills_taxonomy.json
+  resume_template: templates/resume_template.md
+  output_dir: output
+  tailored_resumes_dir: output/tailored_resumes
+  diffs_dir: output/diffs
+
+features:
+  # If true, the JD parser will attempt to use spaCy (if installed) in addition to
+  # the built-in vocabulary matching heuristics.
+  use_spacy: false
+
+  # If true, the engine will try to convert Markdown to PDF using `pandoc` if it is installed.
+  enable_pdf: false
+
+  # If true, the engine will try to `git add` and `git commit` generated artifacts.
+  enable_git_integration: false
+
+pdf:
+  pandoc_command: pandoc
+
+openai:
+  # Optional: enable if you wire an LLM-powered analyzer/rewriter.
+  enabled: false
+  api_key_env: OPENAI_API_KEY
+  model: gpt-4o-mini
+  base_url: null
+
